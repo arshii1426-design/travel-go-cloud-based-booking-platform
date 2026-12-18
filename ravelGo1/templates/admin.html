@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — TravelGo{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+      <h1 style="margin-bottom:0.2rem;">TravelGo Admin Operations</h1>
+      <p class="muted" style="margin:0;">Manage multi-modal travel inventory and monitor platform bookings in DynamoDB.</p>
+    </div>
+    <form action="{{ url_for('admin_seed_data') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary">Seed Sample Inventory</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Add New Travel Listing</h2>
+  <form action="{{ url_for('admin_panel') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-row">
+      <div>
+        <label for="adm-cat">Category</label>
+        <select id="adm-cat" name="category" required>
+          <option value="flight">Flight</option>
+          <option value="train">Train</option>
+          <option value="bus">Bus</option>
+          <option value="hotel">Hotel</option>
+        </select>
+      </div>
+      <div>
+        <label for="adm-provider">Provider</label>
+        <input id="adm-provider" type="text" name="provider" required placeholder="e.g. SkyLink Air">
+      </div>
+      <div>
+        <label for="adm-title">Listing Title</label>
+        <input id="adm-title" type="text" name="title" required placeholder="e.g. SkyLink Express SL-310">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="adm-origin">Origin / City</label>
+        <input id="adm-origin" type="text" name="origin" required placeholder="e.g. Denver (DEN)">
+      </div>
+      <div>
+        <label for="adm-dest">Destination / Area</label>
+        <input id="adm-dest" type="text" name="destination" required placeholder="e.g. Phoenix (PHX)">
+      </div>
+      <div>
+        <label for="adm-date">Departure / Check-in Date</label>
+        <input id="adm-date" type="date" name="departure_date" required>
+      </div>
+      <div>
+        <label for="adm-time">Time (HH:MM)</label>
+        <input id="adm-time" type="time" name="departure_time" value="09:00" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="adm-price">Price (USD)</label>
+        <input id="adm-price" type="number" step="0.01" min="1" name="price_usd" required placeholder="99.00">
+      </div>
+      <div>
+        <label for="adm-seats">Total Seats / Rooms</label>
+        <input id="adm-seats" type="number" min="1" max="1000" name="total_seats" required value="40">
+      </div>
+    </div>
+    <button type="submit" class="btn">Create Listing</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Inventory Listings ({{ inventory|length }})</h2>
+  {% if inventory %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Mode</th>
+            <th>Title &amp; Provider</th>
+            <th>Route</th>
+            <th>Date/Time</th>
+            <th>Price</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th>Toggle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in inventory %}
+            <tr>
+              <td><code>{{ item.item_id }}</code></td>
+              <td><span class="badge badge-{{ item.category }}">{{ category_labels.get(item.category, item.category) }}</span></td>
+              <td><strong>{{ item.title }}</strong><br><span class="muted">{{ item.provider }}</span></td>
+              <td>{{ item.origin }} &rarr; {{ item.destination }}</td>
+              <td>{{ item.departure_date }} {{ item.departure_time }}</td>
+              <td>${{ "%.2f"|format(item.price_usd|float) }}</td>
+              <td>{{ item.available_seats }} / {{ item.total_seats }}</td>
+              <td>
+                {% if item.active %}
+                  <span class="badge badge-confirmed">Active</span>
+                {% else %}
+                  <span class="badge badge-cancelled">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="{{ url_for('admin_toggle_item', item_id=item.item_id) }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-secondary">
+                    {% if item.active %}Disable{% else %}Enable{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No inventory items yet. Click "Seed Sample Inventory" above to populate synthetic listings.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Recent Platform Bookings ({{ recent_bookings|length }})</h2>
+  {% if recent_bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Traveller (Masked)</th>
+            <th>Service</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>SNS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+            <tr>
+              <td><code>{{ b.booking_id }}</code></td>
+              <td>{{ b.masked_email }}</td>
+              <td>{{ b.title }} ({{ b.travel_date }})</td>
+              <td>{{ b.quantity }}</td>
+              <td>${{ "%.2f"|format(b.total_price|float) }}</td>
+              <td>
+                {% if b.status == 'CONFIRMED' %}
+                  <span class="badge badge-confirmed">Confirmed</span>
+                {% else %}
+                  <span class="badge badge-cancelled">Cancelled</span>
+                {% endif %}
+              </td>
+              <td><span class="muted">{{ b.notification_status or 'N/A' }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No bookings recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

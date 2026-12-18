@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TravelGo — Unified AWS Travel Booking{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --navy: #0f2942;
+      --navy-soft: #1b3b5c;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-fg: #065f46;
+      --error-bg: #fef2f2;
+      --error-fg: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-fg: #92400e;
+      --info-bg: #eff6ff;
+      --info-fg: #1e40af;
+      --radius: 10px;
+      --shadow: 0 4px 14px rgba(15, 41, 66, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0.85rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-tag {
+      font-size: 0.72rem;
+      background: var(--teal);
+      color: #fff;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+    nav a, nav button.nav-btn {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.35rem 0.55rem;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+    nav a:hover, nav button.nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .user-pill {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      padding: 0.25rem 0.6rem;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .flash-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+    .flash {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      font-size: 0.94rem;
+      border-left: 4px solid currentColor;
+    }
+    .flash-success { background: var(--success-bg); color: var(--success-fg); }
+    .flash-error { background: var(--error-bg); color: var(--error-fg); }
+    .flash-warning { background: var(--warn-bg); color: var(--warn-fg); }
+    .flash-info { background: var(--info-bg); color: var(--info-fg); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    h1, h2, h3 { color: var(--navy); margin-top: 0; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+      color: var(--navy);
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(13, 148, 136, 0.3);
+      border-color: var(--teal);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+    .form-group { margin-bottom: 0.9rem; }
+
+    .btn {
+      display: inline-block;
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 0.62rem 1.15rem;
+      border-radius: 7px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--teal-dark); }
+    .btn-secondary { background: var(--navy-soft); }
+    .btn-secondary:hover { background: var(--navy); }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 0.42rem 0.78rem; font-size: 0.85rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-flight { background: #dbeafe; color: #1d4ed8; }
+    .badge-train { background: #ede9fe; color: #6d28d9; }
+    .badge-bus { background: #fef3c7; color: #b45309; }
+    .badge-hotel { background: #dcfce7; color: #15803d; }
+    .badge-confirmed { background: #dcfce7; color: #166534; }
+    .badge-cancelled { background: #fee2e2; color: #991b1b; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.72rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.83rem;
+      text-transform: uppercase;
+    }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="{{ url_for('index') }}">
+        TravelGo <span class="brand-tag">AWS Cloud Hub</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('search') }}">Search Travel</a>
+        {% if current_user_email %}
+          <a href="{{ url_for('dashboard') }}">My Bookings</a>
+          {% if current_user_role == 'admin' %}
+            <a href="{{ url_for('admin_panel') }}">Admin</a>
+          {% endif %}
+          <span class="user-pill">{{ current_user_name }}</span>
+          <form action="{{ url_for('logout') }}" method="post" style="display:inline;margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="nav-btn">Log Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log In</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list" aria-live="polite">
+          {% for category, message in messages %}
+            <li class="flash flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    TravelGo Unified Travel Booking Platform &bull; Powered by Amazon EC2, DynamoDB, SNS &amp; IAM ({{ aws_region }})
+  </footer>
+</body>
+</html>

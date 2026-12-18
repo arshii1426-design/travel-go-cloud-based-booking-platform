@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Search Travel — TravelGo{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Search Travel &amp; Book Instantly</h1>
+  <form action="{{ url_for('search') }}" method="get">
+    <div class="form-row">
+      <div>
+        <label for="filter-category">Category</label>
+        <select id="filter-category" name="category">
+          <option value="all" {% if filters.category == 'all' %}selected{% endif %}>All Modes</option>
+          <option value="flight" {% if filters.category == 'flight' %}selected{% endif %}>Flights</option>
+          <option value="train" {% if filters.category == 'train' %}selected{% endif %}>Trains</option>
+          <option value="bus" {% if filters.category == 'bus' %}selected{% endif %}>Buses</option>
+          <option value="hotel" {% if filters.category == 'hotel' %}selected{% endif %}>Hotels</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-origin">Origin / City</label>
+        <input id="filter-origin" type="text" name="origin" value="{{ filters.origin }}" placeholder="City or station">
+      </div>
+      <div>
+        <label for="filter-destination">Destination</label>
+        <input id="filter-destination" type="text" name="destination" value="{{ filters.destination }}" placeholder="City or district">
+      </div>
+      <div>
+        <label for="filter-date">Date</label>
+        <input id="filter-date" type="date" name="travel_date" value="{{ filters.travel_date }}">
+      </div>
+      <div>
+        <label for="filter-price">Max Price (USD)</label>
+        <input id="filter-price" type="number" step="0.01" min="1" name="max_price" value="{{ filters.max_price }}" placeholder="e.g. 200">
+      </div>
+    </div>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <button type="submit" class="btn">Apply Filters</button>
+      <a href="{{ url_for('search') }}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Available Results ({{ results|length }})</h2>
+
+  {% if results %}
+    <div class="grid">
+      {% for item in results %}
+        <article class="card" style="margin-bottom:0; background:#f8fafc; box-shadow:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-{{ item.category }}">{{ category_labels.get(item.category, item.category) }}</span>
+            <strong style="font-size:1.1rem; color:var(--navy);">${{ "%.2f"|format(item.price_usd|float) }}</strong>
+          </div>
+          <h3 style="margin:0.5rem 0 0.2rem;">{{ item.title }}</h3>
+          <p class="muted" style="margin:0 0 0.5rem;">Provider: {{ item.provider }} &bull; ID: {{ item.item_id }}</p>
+          <p style="margin:0.35rem 0;">
+            <strong>{{ item.origin }}</strong> &rarr; <strong>{{ item.destination }}</strong>
+          </p>
+          <p class="muted" style="margin:0.35rem 0 0.8rem;">
+            Departure / Check-in: <strong>{{ item.departure_date }}</strong> ({{ item.departure_time }})<br>
+            Remaining Seats / Rooms: <strong>{{ item.available_seats }}</strong> / {{ item.total_seats }}
+          </p>
+
+          {% if item.available_seats|int > 0 %}
+            {% if current_user_email %}
+              <form action="{{ url_for('book_item', item_id=item.item_id) }}" method="post" style="display:flex; gap:0.5rem; align-items:flex-end;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="width: 95px;">
+                  <label for="qty-{{ item.item_id }}">Qty</label>
+                  <input id="qty-{{ item.item_id }}" type="number" name="quantity" min="1" max="{{ [10, item.available_seats|int]|min }}" value="1" required>
+                </div>
+                <button type="submit" class="btn" style="flex:1;">Book Now</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('login', next=url_for('search')) }}" class="btn btn-secondary" style="width:100%;">Log In to Book</a>
+            {% endif %}
+          {% else %}
+            <span class="badge badge-cancelled">Sold Out</span>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No matching travel listings found. Try clearing some filters or choosing "All Modes".</p>
+  {% endif %}
+</section>
+{% endblock %}

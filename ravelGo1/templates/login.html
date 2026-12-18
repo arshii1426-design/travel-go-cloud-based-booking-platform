@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log In — TravelGo{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 460px; margin: 1.2rem auto;">
+  <h1>Log In to TravelGo</h1>
+  <p class="muted">Access your unified bookings, instant cancellations, and SNS alert preferences.</p>
+
+  <form action="{{ url_for('login', next=request.args.get('next', '')) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="login-email">Email Address</label>
+      <input id="login-email" type="email" name="email" value="{{ email }}" required autocomplete="email">
+    </div>
+
+    <div class="form-group">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" name="password" required autocomplete="current-password">
+    </div>
+
+    <button type="submit" class="btn" style="width:100%;">Log In</button>
+  </form>
+
+  <p class="muted" style="margin-top:1rem; text-align:center;">
+    Need an account? <a href="{{ url_for('register') }}">Create one now</a>.
+  </p>
+</section>
+{% endblock %}

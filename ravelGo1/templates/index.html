@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Book Buses, Trains, Flights &amp; Hotels{% endblock %}
+
+{% block content %}
+<section class="card" style="background: linear-gradient(135deg, #0f2942 0%, #1b4965 100%); color: #fff; border: none;">
+  <h1 style="color: #fff; margin-bottom: 0.4rem;">All Your Travel in One Cloud Platform</h1>
+  <p style="color: #dbeafe; max-width: 720px; margin-top: 0;">
+    Search and book buses, trains, flights, and hotels from a single unified portal.
+    Bookings are stored atomically in Amazon DynamoDB with real-time email alerts via Amazon SNS.
+  </p>
+
+  <form action="{{ url_for('search') }}" method="get" style="background: #fff; color: var(--text); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+    <div class="form-row">
+      <div>
+        <label for="home-category">Travel Mode</label>
+        <select id="home-category" name="category">
+          <option value="all">All Modes</option>
+          <option value="flight">Flights</option>
+          <option value="train">Trains</option>
+          <option value="bus">Buses</option>
+          <option value="hotel">Hotels</option>
+        </select>
+      </div>
+      <div>
+        <label for="home-origin">Origin / City</label>
+        <input id="home-origin" type="text" name="origin" placeholder="e.g. New York, Chicago">
+      </div>
+      <div>
+        <label for="home-destination">Destination / Area</label>
+        <input id="home-destination" type="text" name="destination" placeholder="e.g. Seattle, Miami">
+      </div>
+      <div>
+        <label for="home-date">Travel Date</label>
+        <input id="home-date" type="date" name="travel_date">
+      </div>
+    </div>
+    <button type="submit" class="btn">Search Available Travel</button>
+  </form>
+</section>
+
+<section class="grid-4" aria-label="Travel Categories">
+  <div class="card">
+    <span class="badge badge-flight">Flights</span>
+    <h3 style="margin: 0.5rem 0 0.25rem;">Air Travel</h3>
+    <p class="muted">Compare regional and express flights with live seat counts.</p>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('search', category='flight') }}">Browse Flights</a>
+  </div>
+  <div class="card">
+    <span class="badge badge-train">Trains</span>
+    <h3 style="margin: 0.5rem 0 0.25rem;">Rail Routes</h3>
+    <p class="muted">Book intercity fast trains with instant confirmation.</p>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('search', category='train') }}">Browse Trains</a>
+  </div>
+  <div class="card">
+    <span class="badge badge-bus">Buses</span>
+    <h3 style="margin: 0.5rem 0 0.25rem;">Coach &amp; Shuttle</h3>
+    <p class="muted">Affordable regional coach trips with guaranteed seating.</p>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('search', category='bus') }}">Browse Buses</a>
+  </div>
+  <div class="card">
+    <span class="badge badge-hotel">Hotels</span>
+    <h3 style="margin: 0.5rem 0 0.25rem;">Stays &amp; Suites</h3>
+    <p class="muted">Reserve rooms right alongside your transportation.</p>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('search', category='hotel') }}">Browse Hotels</a>
+  </div>
+</section>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+    <h2 style="margin:0;">Featured Upcoming Options</h2>
+    <a href="{{ url_for('search') }}" class="btn btn-sm">View All Listings</a>
+  </div>
+
+  {% if featured %}
+    <div class="grid">
+      {% for item in featured %}
+        <div class="card" style="margin-bottom:0; box-shadow:none; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span class="badge badge-{{ item.category }}">{{ category_labels.get(item.category, item.category) }}</span>
+            <strong>${{ "%.2f"|format(item.price_usd|float) }}</strong>
+          </div>
+          <h3 style="margin:0.2rem 0; font-size:1.05rem;">{{ item.title }}</h3>
+          <p class="muted" style="margin:0.2rem 0;">{{ item.provider }}</p>
+          <p style="margin:0.45rem 0; font-size:0.92rem;">
+            <strong>{{ item.origin }}</strong> &rarr; <strong>{{ item.destination }}</strong>
+          </p>
+          <p class="muted" style="margin:0.2rem 0 0.8rem;">
+            Date: {{ item.departure_date }} at {{ item.departure_time }} &bull;
+            {{ item.available_seats }} available
+          </p>
+          {% if current_user_email %}
+            <a class="btn btn-sm" href="{{ url_for('search', category=item.category, origin=item.origin) }}">Select &amp; Book</a>
+          {% else %}
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('login') }}">Log In to Book</a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">
+      No travel listings found yet. If you just set up DynamoDB, run
+      <code>flask --app app init-data</code> on your server or seed sample data from the Admin panel.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

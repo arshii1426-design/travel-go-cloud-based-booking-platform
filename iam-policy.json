@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TravelGoDynamoDBTableAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable",
+        "dynamodb:ConditionCheckItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/TravelGo_Users",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/TravelGo_Inventory",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/TravelGo_Inventory/index/CategoryIndex",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/TravelGo_Bookings",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/TravelGo_Bookings/index/UserBookingsIndex"
+      ]
+    },
+    {
+      "Sid": "TravelGoSNSTopicAlerts",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish",
+        "sns:Subscribe",
+        "sns:ListSubscriptionsByTopic",
+        "sns:SetSubscriptionAttributes"
+      ],
+      "Resource": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:TravelGo-Booking-Alerts"
+    }
+  ]
+}

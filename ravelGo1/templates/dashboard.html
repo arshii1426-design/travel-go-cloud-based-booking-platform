@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — TravelGo{% endblock %}
+
+{% block content %}
+<section class="grid">
+  <div class="card">
+    <h2 style="margin-bottom:0.3rem;">Traveller Summary</h2>
+    <p class="muted" style="margin-top:0;">Signed in as <strong>{{ current_user_email }}</strong></p>
+    <p style="margin:0.5rem 0;">
+      Confirmed Bookings: <strong>{{ confirmed_count }}</strong> &bull;
+      Cancelled Bookings: <strong>{{ cancelled_count }}</strong>
+    </p>
+    <a href="{{ url_for('search') }}" class="btn btn-sm">Book New Travel</a>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:0.3rem;">AWS SNS Email Alerts</h2>
+    <p style="margin:0.4rem 0;">
+      Subscription Status:
+      {% if sns_status == 'CONFIRMED' %}
+        <span class="badge badge-confirmed">Confirmed</span>
+      {% elif sns_status == 'PENDING_CONFIRMATION' %}
+        <span class="badge badge-pending">Pending Confirmation</span>
+      {% elif sns_status == 'NOT_CONFIGURED' %}
+        <span class="badge badge-cancelled">SNS Not Configured</span>
+      {% else %}
+        <span class="badge badge-pending">{{ sns_status }}</span>
+      {% endif %}
+    </p>
+    <p class="muted" style="font-size:0.86rem;">
+      SNS requires clicking "Confirm subscription" in your email inbox before alerts can be delivered.
+      Each subscription uses a per-email FilterPolicy so alerts go only to your address.
+    </p>
+    {% if sns_configured and sns_status != 'CONFIRMED' %}
+      <form action="{{ url_for('subscribe_alerts') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-secondary">Subscribe / Resend Confirmation Email</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>My Booking History</h2>
+  {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Mode</th>
+            <th>Service &amp; Route</th>
+            <th>Date</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>SNS Alert</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td><code>{{ b.booking_id }}</code></td>
+              <td><span class="badge badge-{{ b.category }}">{{ category_labels.get(b.category, b.category) }}</span></td>
+              <td>
+                <strong>{{ b.title }}</strong><br>
+                <span class="muted">{{ b.origin }} &rarr; {{ b.destination }}</span>
+              </td>
+              <td>{{ b.travel_date }}</td>
+              <td>{{ b.quantity }}</td>
+              <td>${{ "%.2f"|format(b.total_price|float) }}</td>
+              <td>
+                {% if b.status == 'CONFIRMED' %}
+                  <span class="badge badge-confirmed">Confirmed</span>
+                {% else %}
+                  <span class="badge badge-cancelled">Cancelled</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="muted" style="font-size:0.82rem;">{{ b.notification_status or 'N/A' }}</span>
+              </td>
+              <td>
+                {% if b.status == 'CONFIRMED' %}
+                  <form action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" method="post" onsubmit="return confirm('Cancel booking {{ b.booking_id }} and restore seats?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                  </form>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">You do not have any bookings yet. <a href="{{ url_for('search') }}">Search buses, trains, flights, or hotels</a> to make your first reservation.</p>
+  {% endif %}
+</section>
+{% endblock %}

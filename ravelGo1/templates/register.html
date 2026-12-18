@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Register — TravelGo{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 520px; margin: 1rem auto;">
+  <h1>Create Traveller Account</h1>
+  <p class="muted">Register once to search, book, and cancel buses, trains, flights, and hotels.</p>
+
+  <form action="{{ url_for('register') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="full_name">Full Name</label>
+      <input id="full_name" type="text" name="full_name" value="{{ form_data.get('full_name', '') }}" required minlength="2" maxlength="80" placeholder="Alex Rivera">
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" name="email" value="{{ form_data.get('email', '') }}" required placeholder="alex@example.com">
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password (minimum 8 characters)</label>
+      <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm Password</label>
+      <input id="confirm_password" type="password" name="confirm_password" required minlength="8" autocomplete="new-password">
+    </div>
+
+    <div class="form-group" style="display:flex; align-items:flex-start; gap:0.55rem;">
+      <input id="subscribe_alerts" type="checkbox" name="subscribe_alerts" checked style="width:auto; margin-top:0.25rem;">
+      <label for="subscribe_alerts" style="font-weight:500; margin:0;">
+        Send me an AWS SNS subscription confirmation email for instant booking and cancellation alerts.
+      </label>
+    </div>
+
+    <button type="submit" class="btn" style="width:100%;">Register Account</button>
+  </form>
+
+  <p class="muted" style="margin-top:1rem; text-align:center;">
+    Already registered? <a href="{{ url_for('login') }}">Log in here</a>.
+  </p>
+</section>
+{% endblock %}
